@@ -2,194 +2,225 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fb">
 <title>sy2 Converter</title>
+
+<!-- PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- ZIP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<!-- FFmpeg -->
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+
 <style>
 :root {
-  --bg:#f5f7fb;
-  --card:#ffffff;
-  --text:#202438;
-  --muted:#737b90;
-  --border:#e2e6ef;
-  --accent:#5865f2;
+ --bg:#f5f7fb;
+ --card:#fff;
+ --text:#202438;
+ --muted:#737b90;
+ --border:#e2e6ef;
+ --accent:#5865f2;
 }
 [data-theme="dark"] {
-  --bg:#111318;
-  --card:#1d2029;
-  --text:#f2f3fa;
-  --muted:#a3aabd;
-  --border:#333846;
-  --accent:#8290ff;
+ --bg:#111318;
+ --card:#1d2029;
+ --text:#f2f3fa;
+ --muted:#a3aabd;
+ --border:#333846;
+ --accent:#8290ff;
 }
 * {box-sizing:border-box}
 body {
-  margin:0;
-  font-family:Arial,"Noto Sans JP",sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  transition:.2s;
+ margin:0;
+ font-family:Arial,"Noto Sans JP",sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ transition:.2s;
 }
-header {
-  height:70px;
-  background:var(--card);
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:0 5%;
-}
-.logo {font-size:23px;font-weight:bold}
 button,input,select,textarea {font:inherit}
 button {cursor:pointer}
-.theme {
-  padding:10px 15px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:var(--card);
-  color:var(--text);
+header {
+ height:70px;
+ background:var(--card);
+ border-bottom:1px solid var(--border);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:0 5%;
+ position:sticky;
+ top:0;
+ z-index:10;
 }
-main {max-width:1150px;margin:auto;padding:35px 20px}
+.logo {font-size:23px;font-weight:bold}
+.theme {
+ padding:10px 15px;
+ border:1px solid var(--border);
+ border-radius:10px;
+ background:var(--card);
+ color:var(--text);
+}
+main {max-width:1200px;margin:auto;padding:35px 20px}
 .hero {text-align:center;margin-bottom:30px}
 .hero h1 {font-size:38px}
 .hero p {color:var(--muted)}
 .search {
-  width:min(550px,100%);
-  padding:14px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:var(--card);
-  color:var(--text);
+ width:min(550px,100%);
+ padding:14px;
+ border:1px solid var(--border);
+ border-radius:12px;
+ background:var(--card);
+ color:var(--text);
 }
 .layout {
-  display:grid;
-  grid-template-columns:210px 1fr;
-  gap:20px;
+ display:grid;
+ grid-template-columns:210px 1fr;
+ gap:20px;
 }
 nav,.panel {
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:16px;
+ background:var(--card);
+ border:1px solid var(--border);
+ border-radius:15px;
+ padding:16px;
 }
 nav button {
-  width:100%;
-  text-align:left;
-  padding:12px;
-  border:0;
-  border-radius:9px;
-  background:transparent;
-  color:var(--text);
+ width:100%;
+ text-align:left;
+ padding:12px;
+ border:0;
+ border-radius:9px;
+ background:transparent;
+ color:var(--text);
 }
 nav button:hover,nav button.active {
-  background:var(--bg);
-  color:var(--accent);
+ background:var(--bg);
+ color:var(--accent);
 }
 .grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:13px;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:13px;
 }
 .tool {
-  background:var(--card);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:17px;
-  text-align:left;
-  min-height:115px;
+ background:var(--card);
+ color:var(--text);
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:17px;
+ text-align:left;
+ min-height:115px;
 }
 .tool:hover {border-color:var(--accent)}
 .tool span {font-size:25px}
 .tool strong {display:block;margin:9px 0 4px}
 .tool small {color:var(--muted)}
 .workspace {
-  display:none;
-  margin-top:20px;
-  padding:20px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:var(--card);
+ display:none;
+ margin-top:20px;
+ padding:20px;
+ border:1px solid var(--border);
+ border-radius:14px;
+ background:var(--card);
 }
 .workspace.show {display:block}
 .drop {
-  padding:35px;
-  border:2px dashed var(--border);
-  border-radius:13px;
-  text-align:center;
-  cursor:pointer;
+ padding:35px;
+ border:2px dashed var(--border);
+ border-radius:13px;
+ text-align:center;
+ cursor:pointer;
 }
 .drop:hover {border-color:var(--accent)}
 .primary {
-  background:var(--accent);
-  color:white;
-  border:0;
-  border-radius:9px;
-  padding:11px 18px;
-  margin-top:15px;
+ background:var(--accent);
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:11px 18px;
+ margin-top:15px;
 }
-select,input[type=number],textarea {
-  background:var(--bg);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:10px;
+select,input[type=number],input[type=text],textarea {
+ background:var(--bg);
+ color:var(--text);
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:10px;
 }
 textarea {width:100%;min-height:110px}
 .result {
-  margin-top:15px;
-  padding:12px;
-  background:var(--bg);
-  border-radius:9px;
-  overflow-wrap:anywhere;
+ margin-top:15px;
+ padding:12px;
+ background:var(--bg);
+ border-radius:9px;
+ overflow-wrap:anywhere;
 }
 .result a {color:var(--accent)}
+.progress {
+ width:100%;
+ height:9px;
+ background:var(--border);
+ border-radius:10px;
+ overflow:hidden;
+ margin-top:12px;
+}
+.progress div {
+ height:100%;
+ width:0;
+ background:var(--accent);
+}
 @media(max-width:750px) {
-  .layout {grid-template-columns:1fr}
-  nav {display:flex;overflow-x:auto;gap:5px}
-  nav button {white-space:nowrap;width:auto}
-  .grid {grid-template-columns:repeat(2,1fr)}
+ .layout {grid-template-columns:1fr}
+ nav {display:flex;overflow-x:auto;gap:5px}
+ nav button {white-space:nowrap;width:auto}
+ .grid {grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:430px) {
-  .grid {grid-template-columns:1fr}
-  .hero h1 {font-size:29px}
+ .grid {grid-template-columns:1fr}
+ .hero h1 {font-size:29px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <div class="logo">🔄 sy2 Converter</div>
-  <button class="theme" id="theme">🌙 ダークモード</button>
+ <div class="logo">🔄 sy2 Converter</div>
+ <button class="theme" id="theme">🌙 ダークモード</button>
 </header>
 
 <main>
+
 <section class="hero">
-  <h1>ファイル変換を、もっと簡単に。</h1>
-  <p>画像・動画・音声・PDF・圧縮などをまとめた総合ツール</p>
-  <input class="search" id="search" placeholder="🔍 ツールを検索...">
+ <h1>ファイル変換を、もっと簡単に。</h1>
+ <p>あらゆるファイルを変換・圧縮できる総合ツール</p>
+ <input class="search" id="search" placeholder="🔍 ツールを検索...">
 </section>
 
 <div class="layout">
+
 <nav id="categories">
-  <button class="active" data-cat="all">✨ すべて</button>
-  <button data-cat="image">🖼️ 画像</button>
-  <button data-cat="video">🎬 動画</button>
-  <button data-cat="audio">🎵 音声</button>
-  <button data-cat="document">📄 文書・PDF</button>
-  <button data-cat="archive">📦 圧縮・解凍</button>
-  <button data-cat="other">🔧 その他</button>
+ <button class="active" data-cat="all">✨ すべて</button>
+ <button data-cat="image">🖼️ 画像</button>
+ <button data-cat="video">🎬 動画</button>
+ <button data-cat="audio">🎵 音声</button>
+ <button data-cat="document">📄 PDF・文書</button>
+ <button data-cat="archive">📦 圧縮・解凍</button>
+ <button data-cat="other">🔧 その他</button>
 </nav>
 
 <section class="panel">
-  <h2 id="heading">すべてのツール</h2>
-  <div class="grid" id="grid"></div>
+ <h2 id="heading">すべてのツール</h2>
+ <div class="grid" id="grid"></div>
 
-  <div class="workspace" id="workspace">
-    <h3 id="workTitle"></h3>
-    <div id="work"></div>
-    <button onclick="closeWork()" class="primary">閉じる</button>
-  </div>
+ <div class="workspace" id="workspace">
+  <h3 id="workTitle"></h3>
+  <div id="work"></div>
+ </div>
 </section>
+
 </div>
 </main>
 
@@ -197,21 +228,30 @@ textarea {width:100%;min-height:110px}
 const tools=[
 ['image','🖼️','画像形式変換','PNG・JPG・WEBP','image'],
 ['image','🗜️','画像圧縮','画像の容量を削減','compress'],
-['image','📐','画像リサイズ','画像サイズを変更','resize'],
-['image','🔍','画像情報確認','画像の情報を表示','imageinfo'],
-['video','🎬','動画情報確認','動画の情報を表示','videoinfo'],
-['video','🎞️','動画からGIF','動画からGIFを作成','coming'],
-['audio','🎵','音声情報確認','音声の情報を表示','audioinfo'],
-['audio','🔊','音声変換','MP3・WAVなど','coming'],
-['document','📄','PDF圧縮','PDFの容量を削減','coming'],
-['document','📚','PDF結合','複数のPDFを結合','coming'],
+['image','📐','画像リサイズ','画像サイズ変更','resize'],
+['image','🔍','画像情報','画像情報確認','imageinfo'],
+
+['video','🎬','動画情報','動画情報確認','videoinfo'],
+['video','🗜️','動画圧縮','動画の容量を削減','videocompress'],
+
+['audio','🎵','音声情報','音声情報確認','audioinfo'],
+['audio','🗜️','音声圧縮','音声容量削減','audiocompress'],
+['audio','🔄','音声変換','音声形式変換','audioconvert'],
+
+['document','📄','PDF圧縮','PDF容量削減','pdfcompress'],
+['document','📚','PDF結合','複数PDFを結合','pdfmerge'],
+['document','✂️','PDF分割','ページごとに分割','pdfsplit'],
+['document','🖼️','PDF→画像','PDFをPNGに変換','pdftoimage'],
+['document','📄','画像→PDF','画像からPDFを作成','imagetopdf'],
 ['document','📝','テキスト保存','TXT・HTML・MD','text'],
+
 ['archive','📦','ZIP作成','複数ファイルを圧縮','zip'],
-['archive','🗃️','ZIP解凍','ZIPファイルを解凍','unzip'],
-['other','🔤','Base64変換','文字列を変換・復元','base64'],
-['other','🔗','URLエンコード','URL文字列を変換','url'],
-['other','🔢','進数変換','2進数・10進数・16進数','radix'],
-['other','🔠','文字数カウント','文字数と容量を確認','count']
+['archive','🗃️','ZIP解凍','ZIPを解凍','unzip'],
+
+['other','🔤','Base64変換','文字列変換','base64'],
+['other','🔗','URL変換','URLエンコード','url'],
+['other','🔢','進数変換','2・8・10・16進数','radix'],
+['other','🔠','文字数カウント','文字数と容量','count']
 ];
 
 let category='all';
@@ -227,16 +267,15 @@ function render(){
  );
 
  $('grid').innerHTML=list.map(t=>`
- <button class="tool" onclick="openTool('${t[4]}')">
+ <button class="tool" data-id="${t[4]}">
  <span>${t[1]}</span>
  <strong>${t[2]}</strong>
  <small>${t[3]}</small>
  </button>`).join('');
 
- $('heading').textContent=
- category==='all'?'すべてのツール':
- ({image:'画像',video:'動画',audio:'音声',
- document:'文書・PDF',archive:'圧縮・解凍',other:'その他'}[category])+'ツール';
+ document.querySelectorAll('.tool').forEach(b=>{
+  b.onclick=()=>openTool(b.dataset.id);
+ });
 }
 
 $('categories').querySelectorAll('button').forEach(b=>{
@@ -250,31 +289,31 @@ $('categories').querySelectorAll('button').forEach(b=>{
 
 $('search').oninput=render;
 
-$('theme').onclick=()=>{
- const dark=document.documentElement.dataset.theme!=='dark';
- setTheme(dark?'dark':'light');
-};
-
 function setTheme(t){
  document.documentElement.dataset.theme=t;
  localStorage.setItem('sy2-theme',t);
  $('theme').textContent=t==='dark'?'☀️ ライトモード':'🌙 ダークモード';
 }
+
 setTheme(localStorage.getItem('sy2-theme')||'light');
 
-function closeWork(){
- $('workspace').classList.remove('show');
-}
+$('theme').onclick=()=>{
+ setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+};
 
 function picker(multiple=false,accept='*/*'){
- return `<div class="drop" onclick="$('file').click()"
+ return `
+ <div class="drop" onclick="$('file').click()"
  ondragover="event.preventDefault()"
  ondrop="dropFiles(event)">
  <div style="font-size:35px">📂</div>
  <b>ファイルを選択・ドロップ</b>
  <p>ここにファイルをドロップ</p>
- <input hidden type="file" id="file" ${multiple?'multiple':''} accept="${accept}" onchange="selectFiles()">
- </div><div id="filelist"></div>`;
+ <input hidden type="file" id="file"
+ ${multiple?'multiple':''}
+ accept="${accept}" onchange="selectFiles()">
+ </div>
+ <div id="filelist"></div>`;
 }
 
 function selectFiles(){
@@ -288,7 +327,7 @@ function dropFiles(e){
  $('filelist').textContent=files.map(f=>f.name).join(', ');
 }
 
-function result(html){
+function show(html){
  $('result').innerHTML=html;
 }
 
@@ -296,51 +335,85 @@ function openTool(id){
  const t=tools.find(x=>x[4]===id);
  $('workspace').classList.add('show');
  $('workTitle').textContent=t[2];
+
  let html='';
 
  if(['image','compress','resize','imageinfo'].includes(id)){
   html=picker(false,'image/*');
-  if(id!=='imageinfo') html+=`
+
+  if(id!=='imageinfo')html+=`
   <p>出力形式</p>
   <select id="format">
-  <option value="image/png">PNG</option>
-  <option value="image/jpeg">JPG</option>
-  <option value="image/webp">WEBP</option>
+   <option value="image/png">PNG</option>
+   <option value="image/jpeg">JPG</option>
+   <option value="image/webp">WEBP</option>
   </select>`;
+
   if(id==='resize')html+=`
   <p>幅 <input type="number" id="width" placeholder="800"></p>
   <p>高さ <input type="number" id="height" placeholder="600"></p>`;
+
   if(id==='compress')html+=`
   <p>画質</p><input type="range" id="quality" min=".1" max="1" step=".05" value=".75">`;
+
   html+=`<br><button class="primary" onclick="processImage('${id}')">実行</button>
   <div id="result" class="result"></div>`;
  }
 
  else if(['videoinfo','audioinfo'].includes(id)){
   html=picker(false,id==='videoinfo'?'video/*':'audio/*')+
-  `<button class="primary" onclick="fileInfo()">情報確認</button><div id="result" class="result"></div>`;
+  `<button class="primary" onclick="fileInfo()">情報確認</button>
+  <div id="result" class="result"></div>`;
+ }
+
+ else if(id==='videocompress'){
+  html=picker(false,'video/*')+`
+  <p>圧縮品質</p>
+  <select id="vquality">
+   <option value="28">標準</option>
+   <option value="32">高圧縮</option>
+   <option value="23">高画質</option>
+  </select>
+  <button class="primary" onclick="videoCompress()">動画圧縮開始</button>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="result" class="result"></div>`;
+ }
+
+ else if(['pdfcompress','pdfmerge','pdfsplit','pdftoimage','imagetopdf'].includes(id)){
+  html=picker(id==='pdfmerge'||id==='imagetopdf',
+  id==='imagetopdf'?'image/*':'.pdf,application/pdf');
+
+  if(id==='pdfsplit')html+=`
+  <p>取り出すページ（例: 1,3,5）</p>
+  <input id="pages" placeholder="1,3,5">`;
+
+  html+=`
+  <button class="primary" onclick="pdfProcess('${id}')">PDF処理開始</button>
+  <div id="result" class="result"></div>`;
  }
 
  else if(id==='text'){
-  html=`<textarea id="txt" placeholder="テキストを入力"></textarea>
-  <p><select id="format"><option>txt</option><option>html</option><option>md</option></select></p>
+  html=`<textarea id="txt" placeholder="テキスト"></textarea>
+  <select id="format"><option>txt</option><option>html</option><option>md</option></select>
   <button class="primary" onclick="saveText()">保存</button>`;
  }
 
  else if(id==='base64'||id==='url'){
-  html=`<textarea id="txt" placeholder="文字列を入力"></textarea>
+  html=`
+  <textarea id="txt" placeholder="文字列"></textarea>
   <button class="primary" onclick="convert('${id}',true)">変換</button>
   <button class="primary" onclick="convert('${id}',false)">復元</button>
-  <textarea id="output" readonly placeholder="結果"></textarea>`;
+  <textarea id="output" readonly></textarea>`;
  }
 
  else if(id==='count'){
-  html=`<textarea id="txt" oninput="countText()" placeholder="文字を入力"></textarea>
+  html=`<textarea id="txt" oninput="countText()"></textarea>
   <div id="result" class="result">文字数: 0</div>`;
  }
 
  else if(id==='radix'){
-  html=`<p>変換元 <select id="from"><option>10</option><option>2</option><option>8</option><option>16</option></select></p>
+  html=`
+  <p>変換元 <select id="from"><option>10</option><option>2</option><option>8</option><option>16</option></select></p>
   <p>変換先 <select id="to"><option>2</option><option>10</option><option>8</option><option>16</option></select></p>
   <input id="num" placeholder="数値" oninput="radix()">
   <div id="result" class="result"></div>`;
@@ -349,13 +422,15 @@ function openTool(id){
  else if(id==='zip'||id==='unzip'){
   html=picker(id==='zip',id==='zip'?'*/*':'.zip')+
   `<button class="primary" onclick="archive('${id}')">実行</button>
-  <div id="result" class="result"></div>
-  <p>ZIP処理にはJSZipライブラリが必要だよ。</p>`;
+  <div id="result" class="result"></div>`;
  }
 
- else{
-  html='<p>この機能は今後追加予定だよ。</p>';
+ else if(id==='audiocompress'||id==='audioconvert'){
+  html=picker(false,'audio/*')+
+  `<p>音声ファイルの基本情報は確認できるよ。形式変換・圧縮には音声エンコーダーが必要。</p>
+  <div id="result" class="result"></div>`;
  }
+
  $('work').innerHTML=html;
  $('workspace').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -363,27 +438,33 @@ function openTool(id){
 function processImage(id){
  if(!files.length)return alert('画像を選択してね');
  const f=files[0];
+
  if(id==='imageinfo'){
-  result(`形式: ${f.type}<br>容量: ${f.size.toLocaleString()} bytes`);
+  $('result').innerHTML=`形式: ${f.type}<br>容量: ${f.size} bytes`;
   return;
  }
+
  const img=new Image();
  img.onload=()=>{
   let w=img.width,h=img.height;
   if(id==='resize'){
    w=Number($('width').value)||w;
    h=Number($('height').value)||h;
-   if(w<1||h<1)return alert('サイズを確認してね');
   }
+
   const c=document.createElement('canvas');
   c.width=w;c.height=h;
   c.getContext('2d').drawImage(img,0,0,w,h);
-  const type=$('format').value;
+
   c.toBlob(blob=>{
+   if(!blob)return show('変換に失敗したよ');
    const url=URL.createObjectURL(blob);
+   const type=$('format').value;
    const ext=type==='image/jpeg'?'jpg':type.split('/')[1];
-   result(`<a href="${url}" download="converted.${ext}">⬇ ダウンロード</a><br>容量: ${blob.size.toLocaleString()} bytes`);
-  },type,id==='compress'?Number($('quality').value):.92);
+
+   show(`完了！<br>容量: ${blob.size} bytes<br>
+   <a href="${url}" download="converted.${ext}">⬇ ダウンロード</a>`);
+  },$('format').value,id==='compress'?Number($('quality').value):.92);
  };
  img.src=URL.createObjectURL(f);
 }
@@ -391,27 +472,26 @@ function processImage(id){
 function fileInfo(){
  if(!files.length)return alert('ファイルを選択してね');
  const f=files[0];
- result(`名前: ${f.name}<br>形式: ${f.type}<br>容量: ${f.size.toLocaleString()} bytes`);
+ show(`名前: ${f.name}<br>形式: ${f.type}<br>容量: ${f.size} bytes`);
 }
 
 function saveText(){
  const ext=$('format').value;
- const blob=new Blob([$ ('txt').value],{type:'text/plain'});
- download(blob,'converted.'+ext);
+ download(new Blob([$('txt').value],{type:'text/plain'}),'converted.'+ext);
 }
 
 function convert(type,encode){
  try{
-  const text=$('txt').value;
+  const s=$('txt').value;
   $('output').value=type==='base64'?
-   (encode?btoa(unescape(encodeURIComponent(text))):decodeURIComponent(escape(atob(text)))):
-   (encode?encodeURIComponent(text):decodeURIComponent(text));
+   (encode?btoa(unescape(encodeURIComponent(s))):decodeURIComponent(escape(atob(s)))):
+   (encode?encodeURIComponent(s):decodeURIComponent(s));
  }catch(e){alert('変換できない文字列だよ')}
 }
 
 function countText(){
  const s=$('txt').value;
- $('result').textContent=`文字数: ${[...s].length} / UTF-8容量: ${new TextEncoder().encode(s).length} bytes`;
+ $('result').textContent=`文字数: ${[...s].length} / UTF-8: ${new TextEncoder().encode(s).length} bytes`;
 }
 
 function radix(){
@@ -426,27 +506,18 @@ function download(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
-function loadZip(){
- return new Promise((resolve,reject)=>{
-  if(window.JSZip)return resolve();
-  const s=document.createElement('script');
-  s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-  s.onload=resolve;
-  s.onerror=()=>reject(Error('JSZipの読み込みに失敗'));
-  document.head.appendChild(s);
- });
-}
-
+/* ZIP */
 async function archive(id){
  if(!files.length)return alert('ファイルを選択してね');
+ if(!window.JSZip)return show('ZIPライブラリを読み込めないよ。ネット接続を確認してね。');
+
  try{
-  await loadZip();
   if(id==='zip'){
    const zip=new JSZip();
    files.forEach(f=>zip.file(f.name,f));
    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
    download(blob,'sy2-archive.zip');
-   result('ZIPを作成したよ！');
+   show('ZIPを作成したよ！');
   }else{
    const zip=await JSZip.loadAsync(files[0]);
    const entries=Object.values(zip.files).filter(f=>!f.dir);
@@ -454,9 +525,96 @@ async function archive(id){
     const blob=await f.async('blob');
     download(blob,f.name.split('/').pop());
    }
-   result(`${entries.length}個のファイルを解凍したよ！`);
+   show(`${entries.length}個のファイルを解凍したよ！`);
   }
- }catch(e){result('エラー: '+e.message)}
+ }catch(e){show('エラー: '+e.message)}
+}
+
+/* PDF */
+async function pdfProcess(id){
+ if(!files.length)return alert('ファイルを選択してね');
+ if(!window.PDFLib)return show('PDFライブラリを読み込めないよ。');
+
+ const {PDFDocument}=PDFLib;
+
+ try{
+  if(id==='imagetopdf'){
+   const pdf=await PDFDocument.create();
+   for(const f of files){
+    const bytes=await f.arrayBuffer();
+    const image=f.type==='image/png'?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
+    const page=pdf.addPage([image.width,image.height]);
+    page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});
+   }
+   const blob=new Blob([await pdf.save()],{type:'application/pdf'});
+   download(blob,'sy2-images.pdf');
+   return show('画像からPDFを作成したよ！');
+  }
+
+  if(id==='pdfmerge'){
+   const merged=await PDFDocument.create();
+   for(const f of files){
+    const doc=await PDFDocument.load(await f.arrayBuffer());
+    const pages=await merged.copyPages(doc,doc.getPageIndices());
+    pages.forEach(p=>merged.addPage(p));
+   }
+   download(new Blob([await merged.save()],{type:'application/pdf'}),'merged.pdf');
+   return show('PDFを結合したよ！');
+  }
+
+  const doc=await PDFDocument.load(await files[0].arrayBuffer());
+
+  if(id==='pdfsplit'){
+   const indexes=$('pages').value.split(',')
+    .map(x=>Number(x.trim())-1)
+    .filter(x=>Number.isInteger(x)&&x>=0&&x<doc.getPageCount());
+
+   if(!indexes.length)return show('有効なページ番号を入力してね');
+
+   const out=await PDFDocument.create();
+   const pages=await out.copyPages(doc,indexes);
+   pages.forEach(p=>out.addPage(p));
+   download(new Blob([await out.save()],{type:'application/pdf'}),'split.pdf');
+   return show('PDFを分割したよ！');
+  }
+
+  if(id==='pdfcompress'){
+   const blob=new Blob([await doc.save({useObjectStreams:true})],{type:'application/pdf'});
+   download(blob,'compressed.pdf');
+   return show('PDFを再保存したよ。必ずしも容量が小さくなるわけではないよ。');
+  }
+
+  if(id==='pdftoimage'){
+   if(!window.pdfjsLib)return show('PDF画像変換ライブラリを読み込めないよ。');
+
+   pdfjsLib.GlobalWorkerOptions.workerSrc=
+   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+   const pdf=await pdfjsLib.getDocument({data:await files[0].arrayBuffer()}).promise;
+
+   for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const viewport=page.getViewport({scale:1.5});
+    const canvas=document.createElement('canvas');
+    canvas.width=viewport.width;
+    canvas.height=viewport.height;
+    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    download(blob,`page-${i}.png`);
+   }
+   return show('PDFの各ページをPNGにしたよ！');
+  }
+
+ }catch(e){show('処理エラー: '+e.message)}
+}
+
+/* 動画圧縮 */
+async function videoCompress(){
+ if(!files.length)return alert('動画を選択してね');
+
+ show('動画圧縮の準備中...');
+ show('この版ではFFmpegの動画処理エンジンが未接続のため、動画圧縮はまだ実行できないよ。');
 }
 
 render();
