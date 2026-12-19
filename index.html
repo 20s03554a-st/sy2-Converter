@@ -2,622 +2,712 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>sy2 Converter</title>
-
-<!-- PDF -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
-<!-- ZIP -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
-<!-- FFmpeg -->
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
-
 <style>
 :root {
- --bg:#f5f7fb;
- --card:#fff;
- --text:#202438;
- --muted:#737b90;
- --border:#e2e6ef;
- --accent:#5865f2;
+  --bg:#f4f6fa;
+  --panel:#ffffff;
+  --text:#20242d;
+  --sub:#737b8c;
+  --border:#e5e8ef;
+  --accent:#5865f2;
+  --hover:#eef0ff;
+  --shadow:0 4px 20px rgba(30,40,70,.06);
 }
-[data-theme="dark"] {
- --bg:#111318;
- --card:#1d2029;
- --text:#f2f3fa;
- --muted:#a3aabd;
- --border:#333846;
- --accent:#8290ff;
+body.dark {
+  --bg:#17191f;
+  --panel:#22252d;
+  --text:#f1f2f5;
+  --sub:#a0a6b5;
+  --border:#343844;
+  --accent:#818cff;
+  --hover:#303447;
+  --shadow:0 4px 20px rgba(0,0,0,.15);
 }
-* {box-sizing:border-box}
-body {
- margin:0;
- font-family:Arial,"Noto Sans JP",sans-serif;
- background:var(--bg);
- color:var(--text);
- transition:.2s;
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Meiryo",sans-serif;
+  transition:.2s;
 }
-button,input,select,textarea {font:inherit}
-button {cursor:pointer}
-header {
- height:70px;
- background:var(--card);
- border-bottom:1px solid var(--border);
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:0 5%;
- position:sticky;
- top:0;
- z-index:10;
+header{
+  height:66px;background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 25px;position:sticky;top:0;z-index:5;
 }
-.logo {font-size:23px;font-weight:bold}
-.theme {
- padding:10px 15px;
- border:1px solid var(--border);
- border-radius:10px;
- background:var(--card);
- color:var(--text);
+.logo{font-size:22px;font-weight:800;color:var(--accent)}
+.header-right{display:flex;gap:10px}
+button,.button{
+  border:0;border-radius:9px;padding:11px 16px;
+  cursor:pointer;font-weight:600;background:var(--accent);
+  color:white;font-size:14px;
 }
-main {max-width:1200px;margin:auto;padding:35px 20px}
-.hero {text-align:center;margin-bottom:30px}
-.hero h1 {font-size:38px}
-.hero p {color:var(--muted)}
-.search {
- width:min(550px,100%);
- padding:14px;
- border:1px solid var(--border);
- border-radius:12px;
- background:var(--card);
- color:var(--text);
+button.secondary{
+  background:var(--hover);color:var(--text);
 }
-.layout {
- display:grid;
- grid-template-columns:210px 1fr;
- gap:20px;
+button:hover{filter:brightness(.96)}
+.layout{
+  display:grid;grid-template-columns:230px 1fr;
+  max-width:1450px;margin:auto;min-height:calc(100vh - 66px);
 }
-nav,.panel {
- background:var(--card);
- border:1px solid var(--border);
- border-radius:15px;
- padding:16px;
+aside{
+  padding:25px 15px;border-right:1px solid var(--border);
 }
-nav button {
- width:100%;
- text-align:left;
- padding:12px;
- border:0;
- border-radius:9px;
- background:transparent;
- color:var(--text);
+.nav-title{
+  font-size:12px;color:var(--sub);font-weight:bold;
+  padding:12px 10px 7px;
 }
-nav button:hover,nav button.active {
- background:var(--bg);
- color:var(--accent);
+.nav{
+  padding:12px;border-radius:9px;cursor:pointer;
+  margin-bottom:4px;font-size:14px;
 }
-.grid {
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:13px;
+.nav:hover,.nav.active{background:var(--hover);color:var(--accent)}
+main{padding:30px;min-width:0}
+h1{font-size:27px;margin:0 0 8px}
+.subtitle{color:var(--sub);margin-bottom:25px;font-size:14px}
+.search{
+  width:100%;padding:14px 16px;border:1px solid var(--border);
+  border-radius:11px;background:var(--panel);color:var(--text);
+  font-size:15px;margin-bottom:25px;outline:none;
 }
-.tool {
- background:var(--card);
- color:var(--text);
- border:1px solid var(--border);
- border-radius:13px;
- padding:17px;
- text-align:left;
- min-height:115px;
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:17px;
 }
-.tool:hover {border-color:var(--accent)}
-.tool span {font-size:25px}
-.tool strong {display:block;margin:9px 0 4px}
-.tool small {color:var(--muted)}
-.workspace {
- display:none;
- margin-top:20px;
- padding:20px;
- border:1px solid var(--border);
- border-radius:14px;
- background:var(--card);
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:19px;box-shadow:var(--shadow);
 }
-.workspace.show {display:block}
-.drop {
- padding:35px;
- border:2px dashed var(--border);
- border-radius:13px;
- text-align:center;
- cursor:pointer;
+.card h3{margin:0 0 8px;font-size:16px}
+.card p{color:var(--sub);font-size:13px;line-height:1.6;margin:0 0 17px}
+.card button{width:100%}
+.section{display:none}
+.section.active{display:block}
+.tool{
+  max-width:850px;background:var(--panel);
+  border:1px solid var(--border);border-radius:14px;
+  padding:24px;box-shadow:var(--shadow);
 }
-.drop:hover {border-color:var(--accent)}
-.primary {
- background:var(--accent);
- color:white;
- border:0;
- border-radius:9px;
- padding:11px 18px;
- margin-top:15px;
+.tool h2{margin-top:0}
+label{display:block;font-size:14px;margin:16px 0 7px;font-weight:600}
+input[type="text"],input[type="number"],input[type="file"],
+select,textarea{
+  width:100%;padding:12px;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg);color:var(--text);
+  font-size:14px;
 }
-select,input[type=number],input[type=text],textarea {
- background:var(--bg);
- color:var(--text);
- border:1px solid var(--border);
- border-radius:8px;
- padding:10px;
+textarea{min-height:130px;resize:vertical;font-family:monospace}
+input[type="range"]{width:100%}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.result{
+  margin-top:18px;padding:15px;border-radius:9px;
+  background:var(--hover);font-size:14px;line-height:1.7;
+  overflow-wrap:anywhere;
 }
-textarea {width:100%;min-height:110px}
-.result {
- margin-top:15px;
- padding:12px;
- background:var(--bg);
- border-radius:9px;
- overflow-wrap:anywhere;
+.preview{
+  max-width:100%;max-height:350px;display:block;
+  margin:15px auto;border-radius:8px;
 }
-.result a {color:var(--accent)}
-.progress {
- width:100%;
- height:9px;
- background:var(--border);
- border-radius:10px;
- overflow:hidden;
- margin-top:12px;
+.drop{
+  border:2px dashed var(--border);padding:35px 15px;
+  text-align:center;border-radius:12px;cursor:pointer;
+  color:var(--sub);margin:15px 0;
 }
-.progress div {
- height:100%;
- width:0;
- background:var(--accent);
-}
-@media(max-width:750px) {
- .layout {grid-template-columns:1fr}
- nav {display:flex;overflow-x:auto;gap:5px}
- nav button {white-space:nowrap;width:auto}
- .grid {grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:430px) {
- .grid {grid-template-columns:1fr}
- .hero h1 {font-size:29px}
+.drop:hover{border-color:var(--accent);background:var(--hover)}
+.small{font-size:12px;color:var(--sub)}
+footer{text-align:center;color:var(--sub);padding:30px;font-size:12px}
+@media(max-width:750px){
+  .layout{grid-template-columns:1fr}
+  aside{border-right:0;border-bottom:1px solid var(--border);padding:10px}
+  aside .nav-title{display:none}
+  .nav-list{display:flex;overflow-x:auto;gap:5px}
+  .nav{white-space:nowrap}
+  main{padding:20px 14px}
+  header{padding:0 14px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
- <div class="logo">🔄 sy2 Converter</div>
- <button class="theme" id="theme">🌙 ダークモード</button>
+  <div class="logo">sy2 Converter</div>
+  <div class="header-right">
+    <button class="secondary" onclick="toggleTheme()">🌙 / ☀️</button>
+  </div>
 </header>
+
+<div class="layout">
+<aside>
+  <div class="nav-title">MENU</div>
+  <div class="nav-list">
+    <div class="nav active" onclick="showSection('home',this)">🏠 ホーム</div>
+    <div class="nav" onclick="showSection('image',this)">🖼️ 画像ツール</div>
+    <div class="nav" onclick="showSection('pdf',this)">📄 PDF作成</div>
+    <div class="nav" onclick="showSection('text',this)">📝 テキスト</div>
+    <div class="nav" onclick="showSection('file',this)">📁 ファイル情報</div>
+  </div>
+</aside>
 
 <main>
 
-<section class="hero">
- <h1>ファイル変換を、もっと簡単に。</h1>
- <p>あらゆるファイルを変換・圧縮できる総合ツール</p>
- <input class="search" id="search" placeholder="🔍 ツールを検索...">
+<section id="home" class="section active">
+  <h1>sy2 Converter</h1>
+  <div class="subtitle">ファイル変換・画像処理・テキストツール</div>
+  <input class="search" id="search" placeholder="🔍 ツールを検索..." oninput="filterCards()">
+
+  <div class="grid" id="cards">
+    <div class="card" data-name="画像変換 圧縮 リサイズ">
+      <h3>🖼️ 画像変換・圧縮</h3>
+      <p>PNG・JPEG・WEBPの変換、圧縮、サイズ変更。</p>
+      <button onclick="showSection('image')">開く</button>
+    </div>
+    <div class="card" data-name="画像 PDF 作成">
+      <h3>📄 画像からPDF</h3>
+      <p>画像ファイルをPDFに変換。</p>
+      <button onclick="showSection('pdf')">開く</button>
+    </div>
+    <div class="card" data-name="Base64 変換 復元">
+      <h3>🔤 Base64変換</h3>
+      <p>テキストをBase64に変換、または復元。</p>
+      <button onclick="showSection('text')">開く</button>
+    </div>
+    <div class="card" data-name="文字数 容量 テキスト">
+      <h3>📝 テキストツール</h3>
+      <p>文字数・容量の確認とテキスト保存。</p>
+      <button onclick="showSection('text')">開く</button>
+    </div>
+    <div class="card" data-name="ファイル 情報 動画 音声">
+      <h3>📁 ファイル情報</h3>
+      <p>ファイル名、種類、容量などを確認。</p>
+      <button onclick="showSection('file')">開く</button>
+    </div>
+  </div>
 </section>
 
-<div class="layout">
+<section id="image" class="section">
+  <h1>画像ツール</h1>
+  <div class="subtitle">画像をブラウザ内で変換・圧縮・リサイズできる。</div>
+  <div class="tool">
+    <h2>画像変換・圧縮</h2>
+    <label>画像ファイル</label>
+    <input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp">
+    <div id="imageInfo" class="result">画像を選択してね。</div>
+    <img id="imagePreview" class="preview" hidden>
 
-<nav id="categories">
- <button class="active" data-cat="all">✨ すべて</button>
- <button data-cat="image">🖼️ 画像</button>
- <button data-cat="video">🎬 動画</button>
- <button data-cat="audio">🎵 音声</button>
- <button data-cat="document">📄 PDF・文書</button>
- <button data-cat="archive">📦 圧縮・解凍</button>
- <button data-cat="other">🔧 その他</button>
-</nav>
+    <div class="row">
+      <div>
+        <label>出力形式</label>
+        <select id="imageFormat">
+          <option value="image/png">PNG</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WEBP</option>
+        </select>
+      </div>
+      <div>
+        <label>品質（JPEG・WEBP）</label>
+        <input type="range" id="quality" min="10" max="100" value="85">
+        <div class="small" id="qualityText">85%</div>
+      </div>
+    </div>
 
-<section class="panel">
- <h2 id="heading">すべてのツール</h2>
- <div class="grid" id="grid"></div>
-
- <div class="workspace" id="workspace">
-  <h3 id="workTitle"></h3>
-  <div id="work"></div>
- </div>
+    <div class="row">
+      <div>
+        <label>幅（px）</label>
+        <input type="number" id="imageWidth" min="1" placeholder="元の幅">
+      </div>
+      <div>
+        <label>高さ（px）</label>
+        <input type="number" id="imageHeight" min="1" placeholder="元の高さ">
+      </div>
+    </div>
+    <label><input type="checkbox" id="keepRatio" checked> 縦横比を維持する</label>
+    <div class="actions">
+      <button onclick="convertImage()">変換して保存</button>
+      <button class="secondary" onclick="resetImage()">リセット</button>
+    </div>
+    <div id="imageResult" class="result" hidden></div>
+  </div>
 </section>
 
-</div>
+<section id="pdf" class="section">
+  <h1>画像からPDF</h1>
+  <div class="subtitle">画像をPDFファイルに変換する。</div>
+  <div class="tool">
+    <h2>PDF作成</h2>
+    <label>画像ファイル（複数選択可能）</label>
+    <input type="file" id="pdfImages" accept="image/*" multiple>
+    <div id="pdfInfo" class="result">画像を選択してね。</div>
+    <div class="actions">
+      <button onclick="createPDF()">PDFを作成</button>
+    </div>
+    <p class="small">画像はJPEG形式に変換してPDFに入れる。複数画像は1枚ずつ別ページになる。</p>
+    <div id="pdfResult" class="result" hidden></div>
+  </div>
+</section>
+
+<section id="text" class="section">
+  <h1>テキストツール</h1>
+  <div class="subtitle">Base64変換、文字数確認、テキスト保存。</div>
+
+  <div class="tool">
+    <h2>テキスト入力</h2>
+    <textarea id="textInput" placeholder="ここにテキストを入力..."></textarea>
+    <div id="textStats" class="result">文字数：0<br>UTF-8容量：0 byte</div>
+
+    <h3>Base64</h3>
+    <div class="actions">
+      <button onclick="encodeBase64()">Base64に変換</button>
+      <button class="secondary" onclick="decodeBase64()">Base64を復元</button>
+    </div>
+
+    <h3>テキスト保存</h3>
+    <div class="row">
+      <div>
+        <label>保存形式</label>
+        <select id="textFormat">
+          <option value="txt">TXT</option>
+          <option value="html">HTML</option>
+          <option value="md">Markdown</option>
+        </select>
+      </div>
+      <div>
+        <label>ファイル名</label>
+        <input type="text" id="textFilename" value="sy2-text">
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="saveText()">テキストを保存</button>
+      <button class="secondary" onclick="clearText()">クリア</button>
+    </div>
+    <div id="textResult" class="result" hidden></div>
+  </div>
+</section>
+
+<section id="file" class="section">
+  <h1>ファイル情報</h1>
+  <div class="subtitle">画像・動画・音声・その他のファイルを確認できる。</div>
+  <div class="tool">
+    <h2>ファイルを選択</h2>
+    <input type="file" id="anyFile">
+    <div id="fileInfo" class="result">ファイルを選択してね。</div>
+  </div>
+</section>
+
 </main>
+</div>
+
+<footer>sy2 Converter · Local Processing · No External Libraries</footer>
 
 <script>
-const tools=[
-['image','🖼️','画像形式変換','PNG・JPG・WEBP','image'],
-['image','🗜️','画像圧縮','画像の容量を削減','compress'],
-['image','📐','画像リサイズ','画像サイズ変更','resize'],
-['image','🔍','画像情報','画像情報確認','imageinfo'],
+const $ = id => document.getElementById(id);
 
-['video','🎬','動画情報','動画情報確認','videoinfo'],
-['video','🗜️','動画圧縮','動画の容量を削減','videocompress'],
+function showSection(id, element) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
 
-['audio','🎵','音声情報','音声情報確認','audioinfo'],
-['audio','🗜️','音声圧縮','音声容量削減','audiocompress'],
-['audio','🔄','音声変換','音声形式変換','audioconvert'],
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+  if (element) element.classList.add('active');
 
-['document','📄','PDF圧縮','PDF容量削減','pdfcompress'],
-['document','📚','PDF結合','複数PDFを結合','pdfmerge'],
-['document','✂️','PDF分割','ページごとに分割','pdfsplit'],
-['document','🖼️','PDF→画像','PDFをPNGに変換','pdftoimage'],
-['document','📄','画像→PDF','画像からPDFを作成','imagetopdf'],
-['document','📝','テキスト保存','TXT・HTML・MD','text'],
-
-['archive','📦','ZIP作成','複数ファイルを圧縮','zip'],
-['archive','🗃️','ZIP解凍','ZIPを解凍','unzip'],
-
-['other','🔤','Base64変換','文字列変換','base64'],
-['other','🔗','URL変換','URLエンコード','url'],
-['other','🔢','進数変換','2・8・10・16進数','radix'],
-['other','🔠','文字数カウント','文字数と容量','count']
-];
-
-let category='all';
-let files=[];
-
-const $=id=>document.getElementById(id);
-
-function render(){
- const q=$('search').value.toLowerCase();
- const list=tools.filter(t=>
-  (category==='all'||t[0]===category)&&
-  (t[2]+t[3]).toLowerCase().includes(q)
- );
-
- $('grid').innerHTML=list.map(t=>`
- <button class="tool" data-id="${t[4]}">
- <span>${t[1]}</span>
- <strong>${t[2]}</strong>
- <small>${t[3]}</small>
- </button>`).join('');
-
- document.querySelectorAll('.tool').forEach(b=>{
-  b.onclick=()=>openTool(b.dataset.id);
- });
+  document.querySelectorAll('.nav').forEach(n => {
+    if (n.getAttribute('onclick')?.includes("'" + id + "'")) {
+      n.classList.add('active');
+    }
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-$('categories').querySelectorAll('button').forEach(b=>{
- b.onclick=()=>{
-  category=b.dataset.cat;
-  $('categories').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  render();
- };
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('sy2-theme',
+    document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+
+if (localStorage.getItem('sy2-theme') === 'dark') {
+  document.body.classList.add('dark');
+}
+
+function filterCards() {
+  const q = $('search').value.toLowerCase();
+  document.querySelectorAll('#cards .card').forEach(card => {
+    card.style.display = card.dataset.name.toLowerCase().includes(q)
+      ? '' : 'none';
+  });
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(2) + ' KB';
+  if (bytes < 1024*1024*1024) return (bytes/1024/1024).toFixed(2) + ' MB';
+  return (bytes/1024/1024/1024).toFixed(2) + ' GB';
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* 画像ツール */
+let loadedImage = null;
+let loadedImageURL = null;
+let originalImageFile = null;
+
+$('imageFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    alert('画像ファイルを選択してね。');
+    return;
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    loadedImage = bitmap;
+    originalImageFile = file;
+
+    $('imageWidth').value = bitmap.width;
+    $('imageHeight').value = bitmap.height;
+
+    if (loadedImageURL) URL.revokeObjectURL(loadedImageURL);
+    loadedImageURL = URL.createObjectURL(file);
+
+    $('imagePreview').src = loadedImageURL;
+    $('imagePreview').hidden = false;
+
+    $('imageInfo').innerHTML =
+      `ファイル名：${escapeHTML(file.name)}<br>` +
+      `形式：${escapeHTML(file.type || '不明')}<br>` +
+      `容量：${formatSize(file.size)}<br>` +
+      `画像サイズ：${bitmap.width} × ${bitmap.height} px`;
+    $('imageResult').hidden = true;
+  } catch {
+    alert('画像を読み込めなかった。');
+  }
 });
 
-$('search').oninput=render;
+$('quality').addEventListener('input', () => {
+  $('qualityText').textContent = $('quality').value + '%';
+});
 
-function setTheme(t){
- document.documentElement.dataset.theme=t;
- localStorage.setItem('sy2-theme',t);
- $('theme').textContent=t==='dark'?'☀️ ライトモード':'🌙 ダークモード';
-}
+$('imageWidth').addEventListener('input', () => {
+  if (!$('keepRatio').checked || !loadedImage) return;
+  const w = Number($('imageWidth').value);
+  if (w > 0) $('imageHeight').value =
+    Math.max(1, Math.round(w * loadedImage.height / loadedImage.width));
+});
 
-setTheme(localStorage.getItem('sy2-theme')||'light');
+$('imageHeight').addEventListener('input', () => {
+  if (!$('keepRatio').checked || !loadedImage) return;
+  const h = Number($('imageHeight').value);
+  if (h > 0) $('imageWidth').value =
+    Math.max(1, Math.round(h * loadedImage.width / loadedImage.height));
+});
 
-$('theme').onclick=()=>{
- setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-};
-
-function picker(multiple=false,accept='*/*'){
- return `
- <div class="drop" onclick="$('file').click()"
- ondragover="event.preventDefault()"
- ondrop="dropFiles(event)">
- <div style="font-size:35px">📂</div>
- <b>ファイルを選択・ドロップ</b>
- <p>ここにファイルをドロップ</p>
- <input hidden type="file" id="file"
- ${multiple?'multiple':''}
- accept="${accept}" onchange="selectFiles()">
- </div>
- <div id="filelist"></div>`;
-}
-
-function selectFiles(){
- files=[...$('file').files];
- $('filelist').textContent=files.map(f=>f.name).join(', ');
-}
-
-function dropFiles(e){
- e.preventDefault();
- files=[...e.dataTransfer.files];
- $('filelist').textContent=files.map(f=>f.name).join(', ');
-}
-
-function show(html){
- $('result').innerHTML=html;
-}
-
-function openTool(id){
- const t=tools.find(x=>x[4]===id);
- $('workspace').classList.add('show');
- $('workTitle').textContent=t[2];
-
- let html='';
-
- if(['image','compress','resize','imageinfo'].includes(id)){
-  html=picker(false,'image/*');
-
-  if(id!=='imageinfo')html+=`
-  <p>出力形式</p>
-  <select id="format">
-   <option value="image/png">PNG</option>
-   <option value="image/jpeg">JPG</option>
-   <option value="image/webp">WEBP</option>
-  </select>`;
-
-  if(id==='resize')html+=`
-  <p>幅 <input type="number" id="width" placeholder="800"></p>
-  <p>高さ <input type="number" id="height" placeholder="600"></p>`;
-
-  if(id==='compress')html+=`
-  <p>画質</p><input type="range" id="quality" min=".1" max="1" step=".05" value=".75">`;
-
-  html+=`<br><button class="primary" onclick="processImage('${id}')">実行</button>
-  <div id="result" class="result"></div>`;
- }
-
- else if(['videoinfo','audioinfo'].includes(id)){
-  html=picker(false,id==='videoinfo'?'video/*':'audio/*')+
-  `<button class="primary" onclick="fileInfo()">情報確認</button>
-  <div id="result" class="result"></div>`;
- }
-
- else if(id==='videocompress'){
-  html=picker(false,'video/*')+`
-  <p>圧縮品質</p>
-  <select id="vquality">
-   <option value="28">標準</option>
-   <option value="32">高圧縮</option>
-   <option value="23">高画質</option>
-  </select>
-  <button class="primary" onclick="videoCompress()">動画圧縮開始</button>
-  <div class="progress"><div id="bar"></div></div>
-  <div id="result" class="result"></div>`;
- }
-
- else if(['pdfcompress','pdfmerge','pdfsplit','pdftoimage','imagetopdf'].includes(id)){
-  html=picker(id==='pdfmerge'||id==='imagetopdf',
-  id==='imagetopdf'?'image/*':'.pdf,application/pdf');
-
-  if(id==='pdfsplit')html+=`
-  <p>取り出すページ（例: 1,3,5）</p>
-  <input id="pages" placeholder="1,3,5">`;
-
-  html+=`
-  <button class="primary" onclick="pdfProcess('${id}')">PDF処理開始</button>
-  <div id="result" class="result"></div>`;
- }
-
- else if(id==='text'){
-  html=`<textarea id="txt" placeholder="テキスト"></textarea>
-  <select id="format"><option>txt</option><option>html</option><option>md</option></select>
-  <button class="primary" onclick="saveText()">保存</button>`;
- }
-
- else if(id==='base64'||id==='url'){
-  html=`
-  <textarea id="txt" placeholder="文字列"></textarea>
-  <button class="primary" onclick="convert('${id}',true)">変換</button>
-  <button class="primary" onclick="convert('${id}',false)">復元</button>
-  <textarea id="output" readonly></textarea>`;
- }
-
- else if(id==='count'){
-  html=`<textarea id="txt" oninput="countText()"></textarea>
-  <div id="result" class="result">文字数: 0</div>`;
- }
-
- else if(id==='radix'){
-  html=`
-  <p>変換元 <select id="from"><option>10</option><option>2</option><option>8</option><option>16</option></select></p>
-  <p>変換先 <select id="to"><option>2</option><option>10</option><option>8</option><option>16</option></select></p>
-  <input id="num" placeholder="数値" oninput="radix()">
-  <div id="result" class="result"></div>`;
- }
-
- else if(id==='zip'||id==='unzip'){
-  html=picker(id==='zip',id==='zip'?'*/*':'.zip')+
-  `<button class="primary" onclick="archive('${id}')">実行</button>
-  <div id="result" class="result"></div>`;
- }
-
- else if(id==='audiocompress'||id==='audioconvert'){
-  html=picker(false,'audio/*')+
-  `<p>音声ファイルの基本情報は確認できるよ。形式変換・圧縮には音声エンコーダーが必要。</p>
-  <div id="result" class="result"></div>`;
- }
-
- $('work').innerHTML=html;
- $('workspace').scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-
-function processImage(id){
- if(!files.length)return alert('画像を選択してね');
- const f=files[0];
-
- if(id==='imageinfo'){
-  $('result').innerHTML=`形式: ${f.type}<br>容量: ${f.size} bytes`;
-  return;
- }
-
- const img=new Image();
- img.onload=()=>{
-  let w=img.width,h=img.height;
-  if(id==='resize'){
-   w=Number($('width').value)||w;
-   h=Number($('height').value)||h;
+async function convertImage() {
+  if (!loadedImage) {
+    alert('先に画像を選択してね。');
+    return;
   }
 
-  const c=document.createElement('canvas');
-  c.width=w;c.height=h;
-  c.getContext('2d').drawImage(img,0,0,w,h);
+  const width = Number($('imageWidth').value);
+  const height = Number($('imageHeight').value);
 
-  c.toBlob(blob=>{
-   if(!blob)return show('変換に失敗したよ');
-   const url=URL.createObjectURL(blob);
-   const type=$('format').value;
-   const ext=type==='image/jpeg'?'jpg':type.split('/')[1];
-
-   show(`完了！<br>容量: ${blob.size} bytes<br>
-   <a href="${url}" download="converted.${ext}">⬇ ダウンロード</a>`);
-  },$('format').value,id==='compress'?Number($('quality').value):.92);
- };
- img.src=URL.createObjectURL(f);
-}
-
-function fileInfo(){
- if(!files.length)return alert('ファイルを選択してね');
- const f=files[0];
- show(`名前: ${f.name}<br>形式: ${f.type}<br>容量: ${f.size} bytes`);
-}
-
-function saveText(){
- const ext=$('format').value;
- download(new Blob([$('txt').value],{type:'text/plain'}),'converted.'+ext);
-}
-
-function convert(type,encode){
- try{
-  const s=$('txt').value;
-  $('output').value=type==='base64'?
-   (encode?btoa(unescape(encodeURIComponent(s))):decodeURIComponent(escape(atob(s)))):
-   (encode?encodeURIComponent(s):decodeURIComponent(s));
- }catch(e){alert('変換できない文字列だよ')}
-}
-
-function countText(){
- const s=$('txt').value;
- $('result').textContent=`文字数: ${[...s].length} / UTF-8: ${new TextEncoder().encode(s).length} bytes`;
-}
-
-function radix(){
- const n=parseInt($('num').value,Number($('from').value));
- $('result').textContent=Number.isNaN(n)?'数値を入力してね':n.toString(Number($('to').value)).toUpperCase();
-}
-
-function download(blob,name){
- const a=document.createElement('a');
- const url=URL.createObjectURL(blob);
- a.href=url;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-
-/* ZIP */
-async function archive(id){
- if(!files.length)return alert('ファイルを選択してね');
- if(!window.JSZip)return show('ZIPライブラリを読み込めないよ。ネット接続を確認してね。');
-
- try{
-  if(id==='zip'){
-   const zip=new JSZip();
-   files.forEach(f=>zip.file(f.name,f));
-   const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
-   download(blob,'sy2-archive.zip');
-   show('ZIPを作成したよ！');
-  }else{
-   const zip=await JSZip.loadAsync(files[0]);
-   const entries=Object.values(zip.files).filter(f=>!f.dir);
-   for(const f of entries){
-    const blob=await f.async('blob');
-    download(blob,f.name.split('/').pop());
-   }
-   show(`${entries.length}個のファイルを解凍したよ！`);
-  }
- }catch(e){show('エラー: '+e.message)}
-}
-
-/* PDF */
-async function pdfProcess(id){
- if(!files.length)return alert('ファイルを選択してね');
- if(!window.PDFLib)return show('PDFライブラリを読み込めないよ。');
-
- const {PDFDocument}=PDFLib;
-
- try{
-  if(id==='imagetopdf'){
-   const pdf=await PDFDocument.create();
-   for(const f of files){
-    const bytes=await f.arrayBuffer();
-    const image=f.type==='image/png'?await pdf.embedPng(bytes):await pdf.embedJpg(bytes);
-    const page=pdf.addPage([image.width,image.height]);
-    page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});
-   }
-   const blob=new Blob([await pdf.save()],{type:'application/pdf'});
-   download(blob,'sy2-images.pdf');
-   return show('画像からPDFを作成したよ！');
+  if (!Number.isInteger(width) || !Number.isInteger(height) ||
+      width < 1 || height < 1 || width > 20000 || height > 20000) {
+    alert('幅と高さは1～20000の整数にしてね。');
+    return;
   }
 
-  if(id==='pdfmerge'){
-   const merged=await PDFDocument.create();
-   for(const f of files){
-    const doc=await PDFDocument.load(await f.arrayBuffer());
-    const pages=await merged.copyPages(doc,doc.getPageIndices());
-    pages.forEach(p=>merged.addPage(p));
-   }
-   download(new Blob([await merged.save()],{type:'application/pdf'}),'merged.pdf');
-   return show('PDFを結合したよ！');
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+  const format = $('imageFormat').value;
+
+  if (format === 'image/jpeg') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,width,height);
   }
 
-  const doc=await PDFDocument.load(await files[0].arrayBuffer());
+  ctx.drawImage(loadedImage,0,0,width,height);
 
-  if(id==='pdfsplit'){
-   const indexes=$('pages').value.split(',')
-    .map(x=>Number(x.trim())-1)
-    .filter(x=>Number.isInteger(x)&&x>=0&&x<doc.getPageCount());
+  const quality = Number($('quality').value)/100;
 
-   if(!indexes.length)return show('有効なページ番号を入力してね');
+  canvas.toBlob(blob => {
+    if (!blob) {
+      alert('変換に失敗した。');
+      return;
+    }
 
-   const out=await PDFDocument.create();
-   const pages=await out.copyPages(doc,indexes);
-   pages.forEach(p=>out.addPage(p));
-   download(new Blob([await out.save()],{type:'application/pdf'}),'split.pdf');
-   return show('PDFを分割したよ！');
-  }
+    const ext = format === 'image/png' ? 'png' :
+                format === 'image/webp' ? 'webp' : 'jpg';
 
-  if(id==='pdfcompress'){
-   const blob=new Blob([await doc.save({useObjectStreams:true})],{type:'application/pdf'});
-   download(blob,'compressed.pdf');
-   return show('PDFを再保存したよ。必ずしも容量が小さくなるわけではないよ。');
-  }
+    const name = originalImageFile.name.replace(/\.[^.]+$/,'');
+    downloadBlob(blob, name + '.' + ext);
 
-  if(id==='pdftoimage'){
-   if(!window.pdfjsLib)return show('PDF画像変換ライブラリを読み込めないよ。');
-
-   pdfjsLib.GlobalWorkerOptions.workerSrc=
-   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-   const pdf=await pdfjsLib.getDocument({data:await files[0].arrayBuffer()}).promise;
-
-   for(let i=1;i<=pdf.numPages;i++){
-    const page=await pdf.getPage(i);
-    const viewport=page.getViewport({scale:1.5});
-    const canvas=document.createElement('canvas');
-    canvas.width=viewport.width;
-    canvas.height=viewport.height;
-    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    download(blob,`page-${i}.png`);
-   }
-   return show('PDFの各ページをPNGにしたよ！');
-  }
-
- }catch(e){show('処理エラー: '+e.message)}
+    $('imageResult').hidden = false;
+    $('imageResult').textContent =
+      `変換完了！ 出力容量：${formatSize(blob.size)}`;
+  }, format, quality);
 }
 
-/* 動画圧縮 */
-async function videoCompress(){
- if(!files.length)return alert('動画を選択してね');
+function resetImage() {
+  $('imageFile').value = '';
+  $('imagePreview').hidden = true;
+  $('imageInfo').textContent = '画像を選択してね。';
+  $('imageResult').hidden = true;
 
- show('動画圧縮の準備中...');
- show('この版ではFFmpegの動画処理エンジンが未接続のため、動画圧縮はまだ実行できないよ。');
+  if (loadedImage) loadedImage.close?.();
+  loadedImage = null;
+  originalImageFile = null;
+
+  if (loadedImageURL) URL.revokeObjectURL(loadedImageURL);
+  loadedImageURL = null;
 }
 
-render();
+/* 画像からPDF */
+$('pdfImages').addEventListener('change', () => {
+  const files = [...$('pdfImages').files];
+  $('pdfInfo').textContent = files.length
+    ? `${files.length}個の画像を選択中。合計 ${formatSize(files.reduce((a,f)=>a+f.size,0))}`
+    : '画像を選択してね。';
+});
+
+async function createPDF() {
+  const files = [...$('pdfImages').files];
+  if (!files.length) {
+    alert('画像を選択してね。');
+    return;
+  }
+
+  if (files.length > 100) {
+    alert('一度に変換できる画像は100枚まで。');
+    return;
+  }
+
+  try {
+    const pages = [];
+
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,0,0);
+      bitmap.close?.();
+
+      const blob = await new Promise(resolve =>
+        canvas.toBlob(resolve,'image/jpeg',0.92));
+
+      if (!blob) throw new Error('画像変換に失敗');
+      pages.push({
+        width:canvas.width,
+        height:canvas.height,
+        data:new Uint8Array(await blob.arrayBuffer())
+      });
+    }
+
+    if (!pages.length) throw new Error('有効な画像がない');
+
+    const pdf = buildImagePDF(pages);
+    downloadBlob(new Blob([pdf],{type:'application/pdf'}),'sy2-converted.pdf');
+
+    $('pdfResult').hidden = false;
+    $('pdfResult').textContent = `PDF作成完了！ ${pages.length}ページ`;
+  } catch (err) {
+    alert('PDF作成に失敗した：' + err.message);
+  }
+}
+
+function buildImagePDF(pages) {
+  const encoder = new TextEncoder();
+  const objects = [];
+  const offsets = [0];
+  let position = 0;
+
+  function addObject(content) {
+    objects.push(content);
+  }
+
+  addObject('<< /Type /Catalog /Pages 2 0 R >>');
+
+  const pageRefs = pages.map((_,i) => `${3+i*3} 0 R`).join(' ');
+  addObject(`<< /Type /Pages /Kids [${pageRefs}] /Count ${pages.length} >>`);
+
+  pages.forEach((page,i) => {
+    const pageNum = 3+i*3;
+    const imageNum = pageNum+1;
+    const contentNum = pageNum+2;
+
+    const w = page.width;
+    const h = page.height;
+
+    addObject(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] ` +
+      `/Resources << /XObject << /Im0 ${imageNum} 0 R >> >> ` +
+      `/Contents ${contentNum} 0 R >>`
+    );
+
+    addObject({
+      binary:true,
+      header:`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode ` +
+        `/Length ${page.data.length} >>\nstream\n`,
+      data:page.data,
+      footer:'\nendstream'
+    });
+
+    const stream = `q\n${w} 0 0 ${h} 0 0 cm\n/Im0 Do\nQ`;
+    addObject(`<< /Length ${encoder.encode(stream).length} >>\nstream\n${stream}\nendstream`);
+  });
+
+  const chunks = [];
+  function pushString(s) {
+    const b = encoder.encode(s);
+    chunks.push(b);
+    position += b.length;
+  }
+  function pushBytes(b) {
+    chunks.push(b);
+    position += b.length;
+  }
+
+  pushString('%PDF-1.4\n');
+
+  objects.forEach((obj,i) => {
+    offsets.push(position);
+    pushString(`${i+1} 0 obj\n`);
+
+    if (typeof obj === 'string') {
+      pushString(obj);
+    } else {
+      pushString(obj.header);
+      pushBytes(obj.data);
+      pushString(obj.footer);
+    }
+
+    pushString('\nendobj\n');
+  });
+
+  const xrefPosition = position;
+  pushString(`xref\n0 ${objects.length+1}\n`);
+  pushString('0000000000 65535 f \n');
+
+  for (let i=1;i<offsets.length;i++) {
+    pushString(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+  }
+
+  pushString(
+    `trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\n` +
+    `startxref\n${xrefPosition}\n%%EOF`
+  );
+
+  return new Blob(chunks,{type:'application/pdf'});
+}
+
+/* Base64・テキスト */
+function updateTextStats() {
+  const value = $('textInput').value;
+  $('textStats').innerHTML =
+    `文字数：${value.length}<br>` +
+    `UTF-8容量：${new TextEncoder().encode(value).length} byte`;
+}
+
+$('textInput').addEventListener('input',updateTextStats);
+
+function encodeBase64() {
+  const value = $('textInput').value;
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  const chunk = 0x8000;
+
+  for (let i=0;i<bytes.length;i+=chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i,i+chunk));
+  }
+
+  $('textInput').value = btoa(binary);
+  updateTextStats();
+}
+
+function decodeBase64() {
+  try {
+    const binary = atob($('textInput').value.trim());
+    const bytes = Uint8Array.from(binary,c => c.charCodeAt(0));
+    $('textInput').value = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    updateTextStats();
+  } catch {
+    alert('正しいBase64ではないか、UTF-8のテキストではない。');
+  }
+}
+
+function saveText() {
+  const value = $('textInput').value;
+  const format = $('textFormat').value;
+  let filename = $('textFilename').value.trim() || 'sy2-text';
+
+  const mime = {
+    txt:'text/plain;charset=utf-8',
+    html:'text/html;charset=utf-8',
+    md:'text/markdown;charset=utf-8'
+  };
+
+  const extensions = {txt:'txt',html:'html',md:'md'};
+  const blob = new Blob([value],{type:mime[format]});
+  downloadBlob(blob,filename.replace(/\.[^.]+$/,'')+'.'+extensions[format]);
+
+  $('textResult').hidden = false;
+  $('textResult').textContent = '保存を開始したよ。';
+}
+
+function clearText() {
+  $('textInput').value = '';
+  updateTextStats();
+  $('textResult').hidden = true;
+}
+
+/* ファイル情報 */
+$('anyFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const type = file.type || '不明';
+  const last = file.lastModified
+    ? new Date(file.lastModified).toLocaleString()
+    : '不明';
+
+  $('fileInfo').innerHTML =
+    `<b>ファイル名</b><br>${escapeHTML(file.name)}<br><br>` +
+    `<b>ファイル形式</b><br>${escapeHTML(type)}<br><br>` +
+    `<b>容量</b><br>${formatSize(file.size)}<br><br>` +
+    `<b>最終更新日時</b><br>${escapeHTML(last)}`;
+});
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
 </script>
 </body>
 </html>
