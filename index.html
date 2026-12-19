@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sy2 Converter</title>
+<style>
+:root {
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --text:#202438;
+  --muted:#737b90;
+  --border:#e2e6ef;
+  --accent:#5865f2;
+}
+[data-theme="dark"] {
+  --bg:#111318;
+  --card:#1d2029;
+  --text:#f2f3fa;
+  --muted:#a3aabd;
+  --border:#333846;
+  --accent:#8290ff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,"Noto Sans JP",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:.2s;
+}
+header {
+  height:70px;
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 5%;
+}
+.logo {font-size:23px;font-weight:bold}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+.theme {
+  padding:10px 15px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--text);
+}
+main {max-width:1150px;margin:auto;padding:35px 20px}
+.hero {text-align:center;margin-bottom:30px}
+.hero h1 {font-size:38px}
+.hero p {color:var(--muted)}
+.search {
+  width:min(550px,100%);
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--text);
+}
+.layout {
+  display:grid;
+  grid-template-columns:210px 1fr;
+  gap:20px;
+}
+nav,.panel {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:16px;
+}
+nav button {
+  width:100%;
+  text-align:left;
+  padding:12px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:var(--text);
+}
+nav button:hover,nav button.active {
+  background:var(--bg);
+  color:var(--accent);
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+}
+.tool {
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:17px;
+  text-align:left;
+  min-height:115px;
+}
+.tool:hover {border-color:var(--accent)}
+.tool span {font-size:25px}
+.tool strong {display:block;margin:9px 0 4px}
+.tool small {color:var(--muted)}
+.workspace {
+  display:none;
+  margin-top:20px;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--card);
+}
+.workspace.show {display:block}
+.drop {
+  padding:35px;
+  border:2px dashed var(--border);
+  border-radius:13px;
+  text-align:center;
+  cursor:pointer;
+}
+.drop:hover {border-color:var(--accent)}
+.primary {
+  background:var(--accent);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:11px 18px;
+  margin-top:15px;
+}
+select,input[type=number],textarea {
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+}
+textarea {width:100%;min-height:110px}
+.result {
+  margin-top:15px;
+  padding:12px;
+  background:var(--bg);
+  border-radius:9px;
+  overflow-wrap:anywhere;
+}
+.result a {color:var(--accent)}
+@media(max-width:750px) {
+  .layout {grid-template-columns:1fr}
+  nav {display:flex;overflow-x:auto;gap:5px}
+  nav button {white-space:nowrap;width:auto}
+  .grid {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:430px) {
+  .grid {grid-template-columns:1fr}
+  .hero h1 {font-size:29px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🔄 sy2 Converter</div>
+  <button class="theme" id="theme">🌙 ダークモード</button>
+</header>
+
+<main>
+<section class="hero">
+  <h1>ファイル変換を、もっと簡単に。</h1>
+  <p>画像・動画・音声・PDF・圧縮などをまとめた総合ツール</p>
+  <input class="search" id="search" placeholder="🔍 ツールを検索...">
+</section>
+
+<div class="layout">
+<nav id="categories">
+  <button class="active" data-cat="all">✨ すべて</button>
+  <button data-cat="image">🖼️ 画像</button>
+  <button data-cat="video">🎬 動画</button>
+  <button data-cat="audio">🎵 音声</button>
+  <button data-cat="document">📄 文書・PDF</button>
+  <button data-cat="archive">📦 圧縮・解凍</button>
+  <button data-cat="other">🔧 その他</button>
+</nav>
+
+<section class="panel">
+  <h2 id="heading">すべてのツール</h2>
+  <div class="grid" id="grid"></div>
+
+  <div class="workspace" id="workspace">
+    <h3 id="workTitle"></h3>
+    <div id="work"></div>
+    <button onclick="closeWork()" class="primary">閉じる</button>
+  </div>
+</section>
+</div>
+</main>
+
+<script>
+const tools=[
+['image','🖼️','画像形式変換','PNG・JPG・WEBP','image'],
+['image','🗜️','画像圧縮','画像の容量を削減','compress'],
+['image','📐','画像リサイズ','画像サイズを変更','resize'],
+['image','🔍','画像情報確認','画像の情報を表示','imageinfo'],
+['video','🎬','動画情報確認','動画の情報を表示','videoinfo'],
+['video','🎞️','動画からGIF','動画からGIFを作成','coming'],
+['audio','🎵','音声情報確認','音声の情報を表示','audioinfo'],
+['audio','🔊','音声変換','MP3・WAVなど','coming'],
+['document','📄','PDF圧縮','PDFの容量を削減','coming'],
+['document','📚','PDF結合','複数のPDFを結合','coming'],
+['document','📝','テキスト保存','TXT・HTML・MD','text'],
+['archive','📦','ZIP作成','複数ファイルを圧縮','zip'],
+['archive','🗃️','ZIP解凍','ZIPファイルを解凍','unzip'],
+['other','🔤','Base64変換','文字列を変換・復元','base64'],
+['other','🔗','URLエンコード','URL文字列を変換','url'],
+['other','🔢','進数変換','2進数・10進数・16進数','radix'],
+['other','🔠','文字数カウント','文字数と容量を確認','count']
+];
+
+let category='all';
+let files=[];
+
+const $=id=>document.getElementById(id);
+
+function render(){
+ const q=$('search').value.toLowerCase();
+ const list=tools.filter(t=>
+  (category==='all'||t[0]===category)&&
+  (t[2]+t[3]).toLowerCase().includes(q)
+ );
+
+ $('grid').innerHTML=list.map(t=>`
+ <button class="tool" onclick="openTool('${t[4]}')">
+ <span>${t[1]}</span>
+ <strong>${t[2]}</strong>
+ <small>${t[3]}</small>
+ </button>`).join('');
+
+ $('heading').textContent=
+ category==='all'?'すべてのツール':
+ ({image:'画像',video:'動画',audio:'音声',
+ document:'文書・PDF',archive:'圧縮・解凍',other:'その他'}[category])+'ツール';
+}
+
+$('categories').querySelectorAll('button').forEach(b=>{
+ b.onclick=()=>{
+  category=b.dataset.cat;
+  $('categories').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  render();
+ };
+});
+
+$('search').oninput=render;
+
+$('theme').onclick=()=>{
+ const dark=document.documentElement.dataset.theme!=='dark';
+ setTheme(dark?'dark':'light');
+};
+
+function setTheme(t){
+ document.documentElement.dataset.theme=t;
+ localStorage.setItem('sy2-theme',t);
+ $('theme').textContent=t==='dark'?'☀️ ライトモード':'🌙 ダークモード';
+}
+setTheme(localStorage.getItem('sy2-theme')||'light');
+
+function closeWork(){
+ $('workspace').classList.remove('show');
+}
+
+function picker(multiple=false,accept='*/*'){
+ return `<div class="drop" onclick="$('file').click()"
+ ondragover="event.preventDefault()"
+ ondrop="dropFiles(event)">
+ <div style="font-size:35px">📂</div>
+ <b>ファイルを選択・ドロップ</b>
+ <p>ここにファイルをドロップ</p>
+ <input hidden type="file" id="file" ${multiple?'multiple':''} accept="${accept}" onchange="selectFiles()">
+ </div><div id="filelist"></div>`;
+}
+
+function selectFiles(){
+ files=[...$('file').files];
+ $('filelist').textContent=files.map(f=>f.name).join(', ');
+}
+
+function dropFiles(e){
+ e.preventDefault();
+ files=[...e.dataTransfer.files];
+ $('filelist').textContent=files.map(f=>f.name).join(', ');
+}
+
+function result(html){
+ $('result').innerHTML=html;
+}
+
+function openTool(id){
+ const t=tools.find(x=>x[4]===id);
+ $('workspace').classList.add('show');
+ $('workTitle').textContent=t[2];
+ let html='';
+
+ if(['image','compress','resize','imageinfo'].includes(id)){
+  html=picker(false,'image/*');
+  if(id!=='imageinfo') html+=`
+  <p>出力形式</p>
+  <select id="format">
+  <option value="image/png">PNG</option>
+  <option value="image/jpeg">JPG</option>
+  <option value="image/webp">WEBP</option>
+  </select>`;
+  if(id==='resize')html+=`
+  <p>幅 <input type="number" id="width" placeholder="800"></p>
+  <p>高さ <input type="number" id="height" placeholder="600"></p>`;
+  if(id==='compress')html+=`
+  <p>画質</p><input type="range" id="quality" min=".1" max="1" step=".05" value=".75">`;
+  html+=`<br><button class="primary" onclick="processImage('${id}')">実行</button>
+  <div id="result" class="result"></div>`;
+ }
+
+ else if(['videoinfo','audioinfo'].includes(id)){
+  html=picker(false,id==='videoinfo'?'video/*':'audio/*')+
+  `<button class="primary" onclick="fileInfo()">情報確認</button><div id="result" class="result"></div>`;
+ }
+
+ else if(id==='text'){
+  html=`<textarea id="txt" placeholder="テキストを入力"></textarea>
+  <p><select id="format"><option>txt</option><option>html</option><option>md</option></select></p>
+  <button class="primary" onclick="saveText()">保存</button>`;
+ }
+
+ else if(id==='base64'||id==='url'){
+  html=`<textarea id="txt" placeholder="文字列を入力"></textarea>
+  <button class="primary" onclick="convert('${id}',true)">変換</button>
+  <button class="primary" onclick="convert('${id}',false)">復元</button>
+  <textarea id="output" readonly placeholder="結果"></textarea>`;
+ }
+
+ else if(id==='count'){
+  html=`<textarea id="txt" oninput="countText()" placeholder="文字を入力"></textarea>
+  <div id="result" class="result">文字数: 0</div>`;
+ }
+
+ else if(id==='radix'){
+  html=`<p>変換元 <select id="from"><option>10</option><option>2</option><option>8</option><option>16</option></select></p>
+  <p>変換先 <select id="to"><option>2</option><option>10</option><option>8</option><option>16</option></select></p>
+  <input id="num" placeholder="数値" oninput="radix()">
+  <div id="result" class="result"></div>`;
+ }
+
+ else if(id==='zip'||id==='unzip'){
+  html=picker(id==='zip',id==='zip'?'*/*':'.zip')+
+  `<button class="primary" onclick="archive('${id}')">実行</button>
+  <div id="result" class="result"></div>
+  <p>ZIP処理にはJSZipライブラリが必要だよ。</p>`;
+ }
+
+ else{
+  html='<p>この機能は今後追加予定だよ。</p>';
+ }
+ $('work').innerHTML=html;
+ $('workspace').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function processImage(id){
+ if(!files.length)return alert('画像を選択してね');
+ const f=files[0];
+ if(id==='imageinfo'){
+  result(`形式: ${f.type}<br>容量: ${f.size.toLocaleString()} bytes`);
+  return;
+ }
+ const img=new Image();
+ img.onload=()=>{
+  let w=img.width,h=img.height;
+  if(id==='resize'){
+   w=Number($('width').value)||w;
+   h=Number($('height').value)||h;
+   if(w<1||h<1)return alert('サイズを確認してね');
+  }
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  c.getContext('2d').drawImage(img,0,0,w,h);
+  const type=$('format').value;
+  c.toBlob(blob=>{
+   const url=URL.createObjectURL(blob);
+   const ext=type==='image/jpeg'?'jpg':type.split('/')[1];
+   result(`<a href="${url}" download="converted.${ext}">⬇ ダウンロード</a><br>容量: ${blob.size.toLocaleString()} bytes`);
+  },type,id==='compress'?Number($('quality').value):.92);
+ };
+ img.src=URL.createObjectURL(f);
+}
+
+function fileInfo(){
+ if(!files.length)return alert('ファイルを選択してね');
+ const f=files[0];
+ result(`名前: ${f.name}<br>形式: ${f.type}<br>容量: ${f.size.toLocaleString()} bytes`);
+}
+
+function saveText(){
+ const ext=$('format').value;
+ const blob=new Blob([$ ('txt').value],{type:'text/plain'});
+ download(blob,'converted.'+ext);
+}
+
+function convert(type,encode){
+ try{
+  const text=$('txt').value;
+  $('output').value=type==='base64'?
+   (encode?btoa(unescape(encodeURIComponent(text))):decodeURIComponent(escape(atob(text)))):
+   (encode?encodeURIComponent(text):decodeURIComponent(text));
+ }catch(e){alert('変換できない文字列だよ')}
+}
+
+function countText(){
+ const s=$('txt').value;
+ $('result').textContent=`文字数: ${[...s].length} / UTF-8容量: ${new TextEncoder().encode(s).length} bytes`;
+}
+
+function radix(){
+ const n=parseInt($('num').value,Number($('from').value));
+ $('result').textContent=Number.isNaN(n)?'数値を入力してね':n.toString(Number($('to').value)).toUpperCase();
+}
+
+function download(blob,name){
+ const a=document.createElement('a');
+ const url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+function loadZip(){
+ return new Promise((resolve,reject)=>{
+  if(window.JSZip)return resolve();
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+  s.onload=resolve;
+  s.onerror=()=>reject(Error('JSZipの読み込みに失敗'));
+  document.head.appendChild(s);
+ });
+}
+
+async function archive(id){
+ if(!files.length)return alert('ファイルを選択してね');
+ try{
+  await loadZip();
+  if(id==='zip'){
+   const zip=new JSZip();
+   files.forEach(f=>zip.file(f.name,f));
+   const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+   download(blob,'sy2-archive.zip');
+   result('ZIPを作成したよ！');
+  }else{
+   const zip=await JSZip.loadAsync(files[0]);
+   const entries=Object.values(zip.files).filter(f=>!f.dir);
+   for(const f of entries){
+    const blob=await f.async('blob');
+    download(blob,f.name.split('/').pop());
+   }
+   result(`${entries.length}個のファイルを解凍したよ！`);
+  }
+ }catch(e){result('エラー: '+e.message)}
+}
+
+render();
+</script>
+</body>
+</html>
